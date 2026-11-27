@@ -9,7 +9,7 @@ const progModel = () => {
     .map((n, i) => `<div>${n}: ${S.mdl.w[i].toFixed(2)}</div>`).join('') + `</div>`
 };
 const MODEL_NOTE = 'Positive weights make a question easier, negative weights make it harder. It picks new words and question types near an 80% success rate. Words you keep missing also get their own extra difficulty term, like a Rasch model.';
-const progLinks = () => `<div class="card"><button class="sec" onclick="vocab()">Vocabulary list</button><button class="sec" onclick="roadmap()">Roadmap</button></div>`;
+const progLinks = () => `<div class="card"><button class="sec" onclick="vocab()">Vocabulary list</button><button class="sec" onclick="lessons()">Grammar lessons</button><button class="sec" onclick="casual()">Casual speech</button><button class="sec" onclick="roadmap()">Roadmap</button></div>`;
 function prog() {
   const A = W(),
     L = A.filter(w => S.i[w.w]),

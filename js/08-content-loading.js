@@ -8,7 +8,7 @@
 const rows = t => Array.isArray(t) ? t : (t.rows || []).map(r => Object.fromEntries(t.cols.map((c, i) => [c,
       r[i]])));
 function applyPacks(ps) {
-  CAS = { rules: [], phrases: [] };
+  CAS = { rules: [], phrases: [], pairs: [] };
   V = [];
   DIAG = [];
   KJ = {};
@@ -26,6 +26,9 @@ function applyPacks(ps) {
   CR = {};
   CRM = null;
   PDM = {};
+  LES = [];
+  LUN = [];
+  GCK = [];
   RMP = [];
   EXPR = [];
   const seen = new Set();
@@ -48,7 +51,8 @@ function applyPacks(ps) {
           L }));
     if (p.casual) {
       CAS.rules.push(...(p.casual.rules || []));
-      rows(p.casual.phrases || []).forEach(x => CAS.phrases.push(x))
+      rows(p.casual.phrases || []).forEach(x => CAS.phrases.push(x));
+      rows(p.casual.pairs || []).forEach(x => CAS.pairs.push(x))
     }(p.passages || []).forEach(ps => (ps.qs || []).forEach((q, i) => LAB.push({ t: 'Reading', l: +ps
           .l || L, p: ps.p, ex: [], q: q.q, o: q.o, a: q.a, y: q.y, id: ps.id + '-' + i })));
     (p.lookalike || []).forEach(g => SIM.push(g));
@@ -78,7 +82,10 @@ function applyPacks(ps) {
       FI[w] = i
     }));
     (p.forms || []).forEach(f => FM.push({ ...f, l: +f.l || L }));
-    Object.assign(PDM, p.pd || {})
+    Object.assign(PDM, p.pd || {});
+    LES.push(...(p.lessons || []));
+    LUN.push(...(p.units || []));
+    GCK.push(...(p.checklist || []))
   });
   // difficulty band of a pattern: 1 beginner to 5 advanced (set in the data, otherwise from the level)
   FM.forEach(f => f.d = PDM[f.id] || f.d || (f.l >= 5 ? 2 : f.l == 4 ? 3 : f.l == 3 ? 4 : 5));

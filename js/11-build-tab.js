@@ -50,7 +50,7 @@ const bshPattern = f => f ? `<div class="card pat" onclick="pat('${f.id}')"><div
   '';
 
 // Header row of the sentence card: title and the two links.
-const bshHead = q => `<div class="mu" style="display:flex;justify-content:space-between;margin:0"><span>Natural Japanese order${lvLabel(q)}</span>` + `<a class="wl" onclick="S.bm='type';save();typ()">Type it</a> <a class="wl" onclick="pats()">Patterns</a></div>`;
+const bshHead = q => `<div class="mu" style="display:flex;justify-content:space-between;margin:0"><span>Natural Japanese order${lvLabel(q)}</span>` + `<a class="wl" onclick="S.bm='type';save();typ()">Type it</a> <a class="wl" onclick="pats()">Patterns</a> <a class="wl" onclick="casual()">Casual</a> <a class="wl" onclick="lessons()">Lessons</a></div>`;
 
 // Chosen tiles (tap one to take it back) and the pool of tiles left.
 const bshChosen = (q, sel) => sel.map((k, j) => `<button class="tile on" onclick="su(${j})">${jw(q.t[k],'',1)}</button>`)
@@ -81,7 +81,7 @@ function su(j) {
 const patExample = x => `<div class="card"><p style="margin:0">${[...x[0]].map(kc).join('')}</p><p class="mu" style="text-align:left;margin:4px 0 0">${e(x[1])}</p></div>`;
 function pat(id) {
   const f = fm(id);
-  dv(`<h2 style="margin:8px 0">${e(f.name)}${S.hl?'':' <span class="lv">N'+f.l+'</span>'}</h2><div class="blks">${blk(f)}</div>` + `<p>${e(f.note)}</p><p class="mu" style="text-align:left">${e(f.trap)}</p>${f.ex.map(patExample).join('')}<button class="pri" onclick="dvClose()">Try it</button>`)
+  dv(`<h2 style="margin:8px 0">${e(f.name)}${S.hl?'':' <span class="lv">N'+f.l+'</span>'}</h2><div class="blks">${blk(f)}</div>` + `<p>${e(f.note)}</p><p class="mu" style="text-align:left">${e(f.trap)}</p>${f.ex.map(patExample).join('')}${LES.some(l=>l.id==f.id)?`<button class="sec" onclick="dvClose();lessonPage('${f.id}')">Open the lesson</button>`:''}<button class="pri" onclick="dvClose()">Try it</button>`)
 }
 
 const patRow = f => `<div class="card pat" onclick="pat('${f.id}')"><b>${e(f.name)}</b>${S.hl?'':' <span class="lv">N'+f.l+'</span>'}<div class="blks">${blk(f)}</div></div>`;

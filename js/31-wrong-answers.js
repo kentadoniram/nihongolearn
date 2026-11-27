@@ -1,6 +1,6 @@
 /* js/31-wrong-answers.js
  * Purpose: Wrong answers: what the chosen answer means, why it does not fit, and an example with it.
- * Defines (14): FORM_LBL, FORMMAP, formMap, optInfo, fillBlank, hasBlank, wordReason, relNote, why, ...
+ * Defines (18): FORM_LBL, FORMMAP, formMap, exprFor, optInfo, fillBlank, hasBlank, wordReason, relNote, ...
  * Classic script: shares one global scope with the other files, so load order (see index.html) matters.
  */
 const FORM_LBL = { dict: 'dictionary form', masu: 'polite form', mase: 'polite negative', mashita: 'polite past',
@@ -29,13 +29,24 @@ function formMap() {
   return FORMMAP
 }
 
+// A grammar expression for an option: the exact one, or the closest (てはいけない finds てはいけません).
+function exprFor(t) {
+  if (!LEXRE) mkLex();
+  const c = [t, t.replace(/ない$/, 'ません'), t.replace(/ません$/, 'ない'), t.replace(/(です|ます|ですか|ますか)$/, '')];
+  for (const k of c)
+  if (EXI[k] != null) return EXPR[EXI[k]];
+  const near = EXPR.filter(z => t.length >= 3 && (z.j.startsWith(t) || t.startsWith(z.j)))
+    .sort((a, b) => b.j.length - a.j.length);
+  return near[0]
+}
+
 // What a choice is: {what: html, ex: [japanese, english], w: word}, or null when the deck knows nothing about it.
 
 // counter = the choices are counters (枚, 本, 冊), so a bare 本 means the counter and not the book.
 function optInfo(t, counter) {
   if (!LEXRE) mkLex();
   const ct = WM['〜' + t],
-    x = EXPR[EXI[t]],
+    x = exprFor(t),
     w = WM[t],
     ctr = c => ({ what: `the counter ${e(t)}: ${e(c.m)}`, brief: e(c.m), ex: c.e, w: c });
   if (counter && ct) return ctr(ct);
@@ -159,4 +170,39 @@ function tyWhy(w, v) {
     .e ? `<div><b>Example with your answer</b> ${ej(same[0].e[0],same[0].w)} <span class="mu">(${e(same[0].e[1])})</span></div>` :
     '') : `<div><b>What you wrote</b> does not match another word in the deck.</div>`;
   return `<div class="wa"><div><b>You wrote</b> ${e(raw)} <span class="mu">${revMark([...kv],d.a,'d')}</span></div>` + `<div><b>Correct reading</b> ${revMark([...kr],d.b,'i')} <span class="mu">(${romaji(w.r)})</span></div>` + `<div><b>Why it is wrong</b> ${cause}</div>${mean}<div>${exLine(w)}</div></div>`
+}
+
+// ---- Reading comprehension: the sentence of the passage that decides the answer ----
+const passSents = p => (p.match(/[^。！？]+[。！？]?/g) || []).filter(Boolean);
+
+// The sentence that backs the right answer: the one marked in the data (ev) or the one that shares most with the explanation.
+function passEvidence(c) {
+  const L = passSents(c.p || '');
+  if (!L.length) return '';
+  if (c.ev != null && L[c.ev]) return L[c.ev];
+  const g = x => {
+    const o = new Set();
+    (x.match(JPR) || []).forEach(seg => {
+      for (let i = 0; i < seg.length - 1; i++) o.add(seg.slice(i, i + 2))
+    });
+    return o
+  }, gy = g(c.y || '');
+  let best = 0,
+    bi = 0;
+  L.forEach((x, i) => {
+    const n = [...g(x)].filter(z => gy.has(z)).length;
+    if (n > best) {
+      best = n;
+      bi = i
+    }
+  });
+  return best ? L[bi] : ''
+}
+
+// Card under a wrong answer to a question about a passage: what you chose, why it is wrong and where the passage decides it.
+function passageCard(c, j) {
+  const ev = passEvidence(c),
+    why = (c.wy && c.wy[j]) || 'Nothing in the passage says this.';
+  return `<div class="wa"><div><b>You chose</b> ${e(c.o[j])}</div><div><b>Why it is wrong</b> ${e(why)}</div>` + (ev ?
+    `<div><b>The passage says</b> ${ej(ev)}</div>` : '') + `<div><b>The right answer</b> ${e(c.o[c.a])}</div></div>`
 }

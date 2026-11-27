@@ -49,6 +49,9 @@ The scripts are classic scripts, so they share one global scope. They must load 
 | `29-levels-and-display.js` | Level gate (which JLPT levels are open), your JLPT level, furigana for kanji above it | GATE, gateLv, lvOpen, lvIntro, ulv, kjLv, kjOk, needFg, rdOf, kb, jw |
 | `30-accessibility.js` | Keyboard use, roles, announcements, dialog focus and page titles for screen readers | A11Y_SEL, a11yFixList, a11yLangList, a11yFix, announce, a11yScreen, a11yMain, dvOpener, dvOpen, dvClose, a11yTrap, a11yKey |
 | `31-wrong-answers.js` | Wrong answers: what the chosen answer means, why it does not fit, and an example with it | FORM_LBL, formMap, optInfo, fillBlank, wordReason, relNote, why, wrongOdd, optReason, waCard, tyCause, tyWhy |
+| `33-synonym-forms.js` | Synonym check for する-verbs, adjectives in any form and compound verbs in typed sentences | SUF_V, AUXV, adjClass, adjForms, adjMap, masuStems, synHit, synOf, suruAlt, adjAlt, compAlt, formAlt |
+| `34-casual-screen.js` | Casual speech screen: rules, phrases and typed practice from polite to casual | CAS_TABS, CAS_PK, casChips, casRule, casRules, casPhrase, casPhrases, casPick, casPractice, casOk, casFeedback, casCheck, casNext, casPk, casual |
+| `35-grammar-lessons.js` | Grammar lessons: N5 coverage check, N4 units, one page per grammar point with a short quiz | LQ, lessonDone, lessonCovered, lessonCoverage, lessonRow, unitCard, lessons, lessonPage, lessonQ, lessonAns, lessonNext |
 | `99-boot.js` | Start-up: service worker registration and loading the content | (runs at start-up) |
 
 ## How the pieces fit

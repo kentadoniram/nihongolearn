@@ -142,7 +142,7 @@ function evalT(q, v) {
     if (i == last) {
       const r0 = nkana(q.r[i]);
       if (!u2.includes(r0) && !WM[t]) {
-        const vs = verbAlt(t, q.r[i], u2);
+        const vs = formAlt(t, q.r[i], u2);
         if (vs.alt) {
           u2 = u2.replace(vs.alt.hit, r0);
           alt.push(vs.alt)
@@ -155,7 +155,7 @@ function evalT(q, v) {
     if (u2.includes(rc)) return;
     const wi = WM[t];
     if (!wi) {
-      const vs = verbAlt(t, q.r[i], u2);
+      const vs = formAlt(t, q.r[i], u2);
       if (vs.alt) {
         u2 = u2.replace(vs.alt.hit, rc);
         alt.push(vs.alt)

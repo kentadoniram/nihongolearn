@@ -1,6 +1,6 @@
 /* js/06-lab-and-casual.js
  * Purpose: Lab activities, casual speech rules and phrases.
- * Defines (18): wpick, labObj, CAS, tev, CAS_FN, ruleQ, phraseQ, labItems, labPick, lcur, labTitle, ...
+ * Defines (20): wpick, labObj, CAS, tev, CAS_FN, CAS_OK, ruleQ, phraseQ, labItems, labPick, lcur, ...
  * Classic script: shares one global scope with the other files, so load order (see index.html) matters.
  */
 
@@ -42,9 +42,22 @@ const CAS_FN = { shimau: d => {
       cj(t) + 'ない'] }
 }
 };
+
+// More rules that can be asked as questions; the others are in the reference screen and the typing practice.
+Object.assign(CAS_FN, { teku: d => {
+  const t = tev(d);
+  return { f: t + 'いく', c: t + 'く', w: [t + 'くく', t.replace(/[てで]$/, 'と') + 'く', t + 'いて'] }
+}, ranuki: d => {
+  const s = d.w.slice(0, -1);
+  return { f: conj(d, 'pot').s, c: s + 'れる', w: [s + 'らる', s + 'りる', s + 'られれる'] }
+}
+});
+const CAS_OK = { ranuki: d => vclass(d) == 'ichidan' && d.w.length > 1 && !!conj(d, 'pot') && !['できる',
+    'いる', '見える', '聞こえる'].includes(d.w) };
 function ruleQ(x) {
   const r = x.r,
-    vs = V.filter(d => !d.t && posOf(d) == 'verb' && vclass(d) && vclass(d) != 'suru'),
+    vs = V.filter(d => !d.t && posOf(d) == 'verb' && vclass(d) && vclass(d) != 'suru' && (!CAS_OK[r.id] ||
+      CAS_OK[r.id](d))),
     met = vs.filter(d => S.i[d.w]),
     d = rnd(met.length > 3 ? met : vs),
     m = CAS_FN[r.id](d),
@@ -74,8 +87,8 @@ function labItems() {
   (GEN.reads || []).forEach(r => {
     if (op(r.l) && !(r.tr && S.wk === false)) G.push({ id: 'fr' + r.id, gen: 'read', r, l: r.l })
   });
-  return U.concat(C, G, CAS.rules.map(r => ({ id: 'kr-' + r.id, k: 'r', r, l: 4 })), CAS.phrases.map(p => ({ id: 'kp-' + p
-        .c, k: 'p', p, l: 4 })))
+  return U.concat(C, G, CAS.rules.filter(r => CAS_FN[r.id]).map(r => ({ id: 'kr-' + r.id, k: 'r', r, l: 4 })),
+    CAS.phrases.map(p => ({ id: 'kp-' + p.c, k: 'p', p, l: 4 })))
 }
 
 function labPick() {
@@ -110,7 +123,11 @@ const labOptions = c => `<div id="lq">${c.o.map((o,j)=>`<button class="opt" oncl
 const labCard = c => `<div class="card q-oo">${labTitle(c)}${labBig(c)}${c.p?`<p class="pass">${pj(c.p)}</p>`:''}${labExamples(c)}<p>${ej(c.q)}</p>` + `${c.en?`<p class="mu" style="margin:0 0 6px">${e(c.en)}</p>`:''}${labOptions(c)}<button class="skip" onclick="lskip()">Skip</button></div><div id="fb" role="status"></div>`;
 
 // Feedback card after a lab answer: the explanation, passage lookup points, kanji check and the word or sentence.
-const labFeedback = (c, ok, kmh, j) => `<div class="card fb ${ok?'':'r'}"><b>${ok?'✓ Correct':'✗ Not quite'}</b>${ok||c.o[j]==null?'':waCard(c.o[j],c.o[c.a],c.q)}<p>${ej(c.y)}</p>` + `${c.p&&PLK.n?`<p class="mu" style="text-align:left">Lookups in this passage earned ${PLK.n} point${PLK.n>1?'s':''}.</p>`:''}${kmh}` + `${c.aw?trioW(c.aw):c.full?trioS(c.full,c.fen):''}<button class="pri" onclick="adv('l')">Next</button></div>`;
+
+// Under a wrong lab answer: the passage card for reading questions, the option card for the others.
+const labWrong = (c, j) => c.t == 'Reading' ? passageCard(c, j) : waCard(c.o[j], c.o[c.a], c.p && hasBlank(c
+    .p) ? c.p : c.q);
+const labFeedback = (c, ok, kmh, j) => `<div class="card fb ${ok?'':'r'}"><b>${ok?'✓ Correct':'✗ Not quite'}</b>${ok||c.o[j]==null?'':labWrong(c,j)}<p>${ej(c.y)}</p>` + `${c.p&&PLK.n?`<p class="mu" style="text-align:left">Lookups in this passage earned ${PLK.n} point${PLK.n>1?'s':''}.</p>`:''}${kmh}` + `${c.aw?trioW(c.aw):c.full?trioS(c.full,c.fen):''}<button class="pri" onclick="adv('l')">Next</button></div>`;
 function lab() {
   PLK = {};
   PKH = new Set();

@@ -7,6 +7,16 @@ Version format: MAJOR.MINOR.BUILD
 
 The single source of truth is `version.json`. Lesson data has its own version in `data/content.json` (contentVersion).
 
+## v1.23.20261118
+- Reading passages: 152 new hand-written passages with a question each (78 N5, 49 N4, 25 N3), 175 in all; every wrong option has its own reason, and the sentence of the passage that decides the answer is stored (`data/reading-n5.json`, `reading-n4.json`, `reading-n3.json`); 25 words and 20 kanji were added so every kanji can get furigana
+- Lab: a wrong answer to a reading question shows what you chose, why it is wrong and the sentence of the passage that decides it; the other lab questions keep the option card
+- Synonym check (`js/33-synonym-forms.js`): する-verbs (勉強します accepts 学習します), adjectives in every form (素晴らしかったです accepts 素敵でした, also across い and な), and compound verbs (話し始める accepts しゃべり始める, 読み終わる accepts 読み終える); related words in another form are explained, and opposites in the same form are named
+- Relations: 77 new adjective and noun pairs with notes (synonyms, opposites, look-alikes) and a pair for the helper verbs 終わる and 終える (`data/semantics4.json`)
+- Casual speech (`js/34-casual-screen.js`): a screen with the rules (17), the phrases (80, for work or for friends) and typed practice that turns 46 polite sentences into casual ones, with the differences marked and the rule explained; reached from Build and Progress; two more rules (〜てく, ら抜き) are also Lab questions
+- Grammar: 18 more N5 patterns complete N5 grammar (45 patterns, a coverage check lists the points), and 36 N4 lessons in 9 units (`js/35-grammar-lessons.js`, `data/lessons-n4.json`): how it is built, when to use it, how it differs, examples and a two-question quiz with explanations for wrong answers; reached from Build, Progress and the pattern dialog
+- Grammar options such as てはいけない are now matched to the closest grammar expression in the wrong-answer cards
+- Tests: 469
+
 ## v1.22.20261117
 - Furigana: every inflected form of a verb or い-adjective is in the lexicon with its reading, so 変わりました is かわりました and not 変 (へん) plus わりました; furigana now sits over the kanji only (変 over か, then わりました); when two words share a form (降ります), the word of the sentence decides (`ej(sentence, word)`); the pattern for the lexicon is a prefix tree so matching stays fast
 - Wrong answers (`js/31-wrong-answers.js`): you now see what your answer means, why it does not fit and an example sentence with it, for word choices, counters, particles and grammar, look-alike kanji, meanings, inflected forms, typed readings (your reading next to the right one, what went wrong, and what you wrote if it is another word) and the mismatched parts of a typed sentence; 43 more grammar expressions (`data/expressions2.json`) explain the grammar options
